@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة تحكم تفاعلية لخصائص CSS Display - محمد جبريل</title>
+  <style>
+    :root {
+      --block-w: 200px;
+      --block-h: 200px;
+      --inline-w: 100px;
+      --inline-h: 100px;
+      --inline-block-w: 150px;
+      --inline-block-h: 150px;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #eef2f7;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    /* لوحة التحكم بالمدخلات */
+    .control-panel {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .control-group {
+      background: #f8fafc;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .control-group h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      color: #334155;
+      font-size: 1rem;
+      border-bottom: 2px solid #ddd;
+      padding-bottom: 5px;
+    }
+
+    .input-field {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .input-field label {
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+
+    .input-field input {
+      width: 70px;
+      padding: 4px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    /* ساحة عرض العناصر */
+    .playground {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      min-height: 400px;
+      border: 2px dashed #cbd5e1;
+    }
+
+    /* التنسيقات الخاصة بالصناديق وتطبيق المتغيرات */
+    .box {
+      color: white;
+      font-weight: bold;
+      padding: 15px;
+      margin: 5px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+    }
+
+    .box-block {
+      background-color: #e74c3c; /* أحمر */
+      display: block;
+      width: var(--block-w);
+      height: var(--block-h);
+    }
+
+    .box-inline {
+      background-color: #2ecc71; /* أخضر */
+      display: inline;
+      width: var(--inline-w);   /* سيتم تجاهله من المتصفح */
+      height: var(--inline-h);  /* سيتم تجاهله من المتصفح */
+    }
+
+    .box-inline-block {
+      background-color: #3498db; /* أزرق */
+      display: inline-block;
+      width: var(--inline-block-w);
+      height: var(--inline-block-h);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #7f8c8d;
+      margin-top: 5px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>لوحة العرض التفاعلية: CSS Display Property</h1>
+
+  <div class="control-panel">
+    
+    <div class="control-group" style="border-top: 4px solid #e74c3c;">
+      <h3>Block Paragraph</h3>
+      <div class="input-field">
+        <label>الارتفاع (Height):</label>
+        <input type="number" id="blockH" value="200" oninput="updateStyles()">
+      </div>
+      <div class="input-field">
+        <label>العرض (Width):</label>
+        <input type="number" id="blockW" value="200" oninput="updateStyles()">
+      </div>
+    </div>
+
+    <div class="control-group" style="border-top: 4px solid #2ecc71;">
+      <h3>Inline Paragraph</h3>
+      <div class="input-field">
+        <label>الارتفاع (Height):</label>
+        <input type="number" id="inlineH" value="100" oninput="updateStyles()">
+      </div>
+      <div class="input-field">
+        <label>العرض (Width):</label>
+        <input type="number" id="inlineW" value="100" oninput="updateStyles()">
+      </div>
+      <span class="hint">* لاحظ تغيير الأرقام لن يؤثر على الأخضر!</span>
+    </div>
+
+    <div class="control-group" style="border-top: 4px solid #3498db;">
+      <h3>Inline-Block Paragraph</h3>
+      <div class="input-field">
+        <label>الارتفاع (Height):</label>
+        <input type="number" id="inlineBlockH" value="150" oninput="updateStyles()">
+      </div>
+      <div class="input-field">
+        <label>العرض (Width):</label>
+        <input type="number" id="inlineBlockW" value="150" oninput="updateStyles()">
+      </div>
+    </div>
+
+  </div>
+
+  <div class="playground">
+    <div class="box box-block">Block Box</div>
+    <div class="box box-inline">Inline Box</div>
+    <div class="box box-inline-block">Inline-Block Box</div>
+  </div>
+
+  <script>
+    function updateStyles() {
+      const root = document.documentElement;
+
+      // تحديث قيم الـ Block
+      root.style.setProperty('--block-h', document.getElementById('blockH').value + 'px');
+      root.style.setProperty('--block-w', document.getElementById('blockW').value + 'px');
+
+      // تحديث قيم الـ Inline (المتصفح سيتجاهلها في العرض ولكنها تُرسل لتأكيد المفهوم)
+      root.style.setProperty('--inline-h', document.getElementById('inlineH').value + 'px');
+      root.style.setProperty('--inline-w', document.getElementById('inlineW').value + 'px');
+
+      // تحديث قيم الـ Inline-Block
+      root.style.setProperty('--inline-block-h', document.getElementById('inlineBlockH').value + 'px');
+      root.style.setProperty('--inline-block-w', document.getElementById('inlineBlockW').value + 'px');
+    }
+
+    // تشغيل الدالة لأول مرة عند تحميل الصفحة
+    updateStyles();
+  </script>
+
+</body>
+</html>
